@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>구원의 길 영어 챌린지</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --main:#7ed957;
+  --main-dark:#4caf50;
+  --soft:#f1fbe9;
+}
+
+body {
+  font-family: 'Nanum Gothic', sans-serif;
+  background: linear-gradient(135deg, #f7fff2, #e9f7e1);
+  margin: 0;
+  padding: 25px;
+}
+
+.hidden{display:none;}
+.container { max-width: 1200px; margin: auto; }
+h1 { text-align: center; margin-bottom: 20px; font-size: 32px; }
+
+/* 로그인 */
+.login-box{
+  height:100vh; display:flex; justify-content:center; align-items:center;
+}
+.login-card{
+  background:white; padding:40px; border-radius:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,.15); text-align:center;
+}
+
+/* 대시보드 */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+  text-align: center;
+  border-top: 6px solid var(--main);
+}
+
+.card h2 { margin: 0; font-size: 14px; color: #777; }
+.card p { margin-top: 6px; font-size: 26px; font-weight: 700; color:var(--main-dark); }
+
+.control-box {
+  background: white;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+input, button {
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+}
+
+button {
+  background: var(--main);
+  color: #145a14;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover { transform: scale(1.05); background:var(--main-dark); color:white;}
+
+details {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+summary {
+  cursor: pointer;
+  padding: 18px 20px;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--soft);
+}
+
+summary::-webkit-details-marker { display:none; }
+
+.badge {
+  background: var(--main);
+  color: #145a14;
+  padding: 6px 14px;
+  border-radius: 30px;
+  font-size: 13px;
+}
+
+.finish { background: #00b894; color:white;}
+.danger { color:#e74c3c; font-weight:700; }
+.danger-badge { background:#e74c3c; color:white;}
+
+.inner { padding: 18px; border-top: 1px dashed #ddd; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+th { background: var(--soft); }
+th, td { border: 1px solid #ddd; padding: 6px; text-align: center; }
+
+.week-make {
+  background:white;
+  border-radius:16px;
+  padding:14px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.08);
+  margin-bottom:18px;
+  border-left:8px solid var(--main);
+}
+</style>
+</head>
+
+<body>
+
+<!-- 로그인 -->
+<div id="loginBox" class="login-box">
+  <div class="login-card">
+    <h2>🔐 구원의 길 관리 시스템</h2>
+    <input type="password" id="pwInput" placeholder="비밀번호">
+    <br><br>
+    <button onclick="login()">입장</button>
+    <div id="msg" style="color:red;margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- 메인 -->
+<div id="mainBox" class="hidden">
+<div class="container">
+
+<h1>🌱 구원의 길 영어 챌린지</h1>
+
+<div class="dashboard">
+  <div class="card"><h2>참가자</h2><p id="d_people">0</p></div>
+  <div class="card"><h2>달성 주차</h2><p id="d_weeks">0</p></div>
+  <div class="card"><h2>제출 권수</h2><p id="d_books">0</p></div>
+  <div class="card"><h2>🏭 제작 필요</h2><p id="d_need">0</p></div>
+  <div class="card"><h2>🏁 완주자</h2><p id="d_finish">0</p></div>
+</div>
+
+<div class="control-box">
+  <input id="nameInput" placeholder="참가자 이름">
+  <button onclick="addPerson()">➕ 참가자 추가</button>
+  🎯 목표 날짜:
+  <input type="date" id="targetDate" value="2026-12-25" onchange="render()">
+  <button onclick="backup()">📤 백업</button>
+  <input type="file" onchange="restore(event)">
+</div>
+
+<div class="week-make" id="makeTable"></div>
+<div id="peopleArea"></div>
+
+</div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("salvationData") || "[]");
+
+/* 로그인 (완전 안전 버전) */
+function login(){
+  const pw = document.getElementById("pwInput").value;
+
+  if(pw === "salvation"){
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("mainBox").classList.remove("hidden");
+    render();
+  } else {
+    document.getElementById("msg").innerText = "비밀번호가 틀렸습니다";
+  }
+}
+
+function save(){ localStorage.setItem("salvationData", JSON.stringify(data)); }
+
+function addPerson(){
+  const name = document.getElementById("nameInput").value.trim();
+  if(!name) return alert("이름을 입력하세요");
+
+  data.push({
+    name,
+    board:false,
+    reissue:0,
+    weeks:Array.from({length:40},()=>({submit:"",receive:"",count:0,link:""}))
+  });
+  document.getElementById("nameInput").value="";
+  save(); render();
+}
+
+function render(){
+  const peopleArea=document.getElementById("peopleArea");
+  const makeTable=document.getElementById("makeTable");
+  peopleArea.innerHTML="";
+
+  let today=new Date();
+  let target=new Date(document.getElementById("targetDate").value);
+  let weeksLeft=Math.floor((target-today)/(1000*60*60*24*7));
+
+  let weekAchieve = Array(40).fill(0);
+  data.forEach(p=>p.weeks.forEach((w,i)=>{if(Number(w.count)>0)weekAchieve[i]++;}));
+
+  let makeHTML="<h3>🏭 주차별 제작 필요 권수</h3><table><tr>";
+  for(let i=0;i<40;i++) makeHTML+=`<th>${i+1}</th>`;
+  makeHTML+="</tr><tr>";
+
+  let totalMake=0;
+  for(let i=0;i<40;i++){
+    let n=data.length-weekAchieve[i];
+    if(n<0)n=0;
+    totalMake+=n;
+    makeHTML+=`<td>${n}</td>`;
+  }
+  makeHTML+="</tr></table>";
+  makeTable.innerHTML=makeHTML;
+
+  let totalWeeks=0,totalBooks=0,finish=0;
+
+  data.forEach((p,idx)=>{
+    let achieved=p.weeks.filter(w=>Number(w.count)>0).length;
+    let books=p.weeks.reduce((a,b)=>a+Number(b.count||0),0);
+    totalWeeks+=achieved; totalBooks+=books;
+    if(achieved>=40) finish++;
+
+    let remain=40-achieved;
+    let danger=weeksLeft<remain && achieved<40;
+
+    let box=document.createElement("details");
+    box.innerHTML=`
+<summary>
+<span class="${danger?'danger':''}">${p.name} ${achieved>=40?'🏁':''} ${danger?'⚠':''}</span>
+<span class="badge ${achieved>=40?'finish':''} ${danger?'danger-badge':''}">${achieved}/40</span>
+</summary>
+
+<div class="inner">
+${danger?`<div class="danger">⚠ 목표일까지 구조적으로 완주 불가</div>`:""}
+
+<table>
+<tr><th>주</th><th>제출</th><th>수령</th><th>권수</th><th>Drive</th><th>달성</th></tr>
+${p.weeks.map((w,i)=>`
+<tr>
+<td>${i+1}</td>
+<td><input type="date" value="${w.submit}" onchange="setW(${idx},${i},'submit',this.value)"></td>
+<td><input type="date" value="${w.receive}" onchange="setW(${idx},${i},'receive',this.value)"></td>
+<td><input type="number" min="0" value="${w.count}" onchange="setW(${idx},${i},'count',this.value)"></td>
+<td><input placeholder="drive link" value="${w.link}" onchange="setW(${idx},${i},'link',this.value)"></td>
+<td>${w.count>0?'🌱':'⬜'}</td>
+</tr>`).join("")}
+</table>
+</div>`;
+    peopleArea.appendChild(box);
+  });
+
+  document.getElementById("d_people").innerText=data.length;
+  document.getElementById("d_weeks").innerText=totalWeeks;
+  document.getElementById("d_books").innerText=totalBooks;
+  document.getElementById("d_need").innerText=totalMake;
+  document.getElementById("d_finish").innerText=finish;
+}
+
+function setW(i,w,k,v){data[i].weeks[w][k]=v;save();render();}
+
+function backup(){
+  let blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  let a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="salvation_backup.json";
+  a.click();
+}
+
+function restore(e){
+  let r=new FileReader();
+  r.onload=()=>{data=JSON.parse(r.result);save();render();}
+  r.readAsText(e.target.files[0]);
+}
+</script>
+</body>
+</html>
